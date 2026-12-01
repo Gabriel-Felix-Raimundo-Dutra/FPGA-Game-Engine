@@ -13,12 +13,14 @@ Uso: python Compiler.py *script.c* -o *output*
 Pasta com o script python de compilação para o FPGA.
 
 Uso: python Compiler.py *script.c* -o *output*
+
 Para utilizar o arquivo .hex gerado, coloque-o na mesma pasta que o arquivo ".qsf" do seu projeto no Quartus.
 
 ## ImageToLines
 Pasta com o script python para converter sprites para linhas.
 
 Uso: python ImageConverter.py *imagem.png* -e 1 --invert
+
 "-e" - Precisão das linhas sobre a imagem. Quanto menor, mais preciso.
 "--invert" - Usado para desenhos brancos em um fundo preto.
 
