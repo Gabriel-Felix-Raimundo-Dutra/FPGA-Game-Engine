@@ -10,11 +10,16 @@ Uso: python Compiler.py *local do arquivo .C* -o *nome do output*
 FPGA_Hexer - Pasta com o script python de compilação para o FPGA.
 Uso: python Compiler.py *local do arquivo .C* -o *nome do output*
 
+ImageToLines - Pasta com o script python para converter sprites para linhas.
+Uso: python ImageConverter.py *imagem.png* -e 1 --invert
+"-e" - Precisão das linhas sobre a imagem. Quanto menor, mais preciso.
+"--invert" - Usado para desenhos brancos em um fundo preto.
+
 Source - Pasta com os arquivos back-end a serem sintetizado para o FPGA.
 
 Programs - Pasta com programas de exemplo.
 
-# Requisitos de Build
+# Requisitos
 ## Build para FPGA (.hex)
 Precisa de toolchain RISC-V 32-bit bare-metal (gcc, objcopy e libgcc com suporte a rv32i / ilp32).
 
@@ -54,6 +59,21 @@ O script usa pkg-config (fallback para -lglfw no Linux e -lglfw3 no Windows) ou 
   4. Copie glfw3.dll (e outras DLLs exigidas) de C:\msys64\mingw64\bin para a pasta do game.exe.
 
   * Alternativa: baixe o .exe pronto nos artifacts do GitHub Actions.
+
+## Image to Lines
+- Linux (Arch):
+  sudo pacman -S python python-opencv python-numpy
+
+- Linux (Debian/Ubuntu):
+  sudo apt install python3-opencv python3-numpy
+
+- Linux (Fedora):
+  sudo dnf install python3 python3-opencv python3-numpy
+
+- Windows:
+  1. Instale o Python 3 (com "Add python.exe to PATH" marcado).
+  2. No terminal, rode:
+     pip install opencv-python numpy
 
 ## Verificação
 python3 --version;
