@@ -4,21 +4,42 @@ Este repositório contém o back-end de uma "Game Engine" projetada para a placa
 # Estrutura E Uso
 Separadas em diferentes pastas estão as ferramentas e códigos fonte da Engine. 
 
-PC_Compiler - Pasta com o script python de compilação para PC.
+## PC_Compiler
+Pasta com o script python de compilação para PC.
+
 Uso: python Compiler.py *local do arquivo .C* -o *nome do output*
 
-FPGA_Hexer - Pasta com o script python de compilação para o FPGA.
+## FPGA_Hexer
+Pasta com o script python de compilação para o FPGA.
+
 Uso: python Compiler.py *local do arquivo .C* -o *nome do output*
 Para utilizar o arquivo .hex gerado, coloque-o na mesma pasta que o arquivo ".qsf" do seu projeto no Quartus.
 
-ImageToLines - Pasta com o script python para converter sprites para linhas.
+## ImageToLines
+Pasta com o script python para converter sprites para linhas.
+
 Uso: python ImageConverter.py *imagem.png* -e 1 --invert
 "-e" - Precisão das linhas sobre a imagem. Quanto menor, mais preciso.
 "--invert" - Usado para desenhos brancos em um fundo preto.
 
-Source - Pasta com os arquivos back-end a serem sintetizado para o FPGA.
+## Source
+Pasta com os arquivos back-end a serem sintetizado para o FPGA.
 
-Programs - Pasta com programas de exemplo.
+## Programs
+Pasta com programas de exemplo.
+Arquivos .h podem ser compartilhados entre programas, mas os projetos limitam-se a um único arquivo .c por compilação.
+
+prog_cube.c - Simples renderizador de um cubo 3D.
+
+prog_fpga_selftest.c - Programa para testar as funcionalidades da placa FPGA.
+
+prog_kbd_test.c - Programa para testar um teclado conectado pelo cabo ps/2.
+
+prog_nidhogg_duel.c - Jogo de duelos baseado no jogo "Nidhogg".
+
+prog_raycast.c - Jogo 2.5D baseado no jogo "Wolfenstein".
+
+prog_spaceInvaders.c - Recriação do jogo "Space Invaders".
 
 # Requisitos
 ## Build para FPGA (.hex)
