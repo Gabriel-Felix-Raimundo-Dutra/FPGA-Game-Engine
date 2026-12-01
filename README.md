@@ -7,12 +7,12 @@ Separadas em diferentes pastas estão as ferramentas e códigos fonte da Engine.
 ## PC_Compiler
 Pasta com o script python de compilação para PC.
 
-Uso: python Compiler.py *local do arquivo .C* -o *nome do output*
+Uso: python Compiler.py *script.c* -o *output*
 
 ## FPGA_Hexer
 Pasta com o script python de compilação para o FPGA.
 
-Uso: python Compiler.py *local do arquivo .C* -o *nome do output*
+Uso: python Compiler.py *script.c* -o *output*
 Para utilizar o arquivo .hex gerado, coloque-o na mesma pasta que o arquivo ".qsf" do seu projeto no Quartus.
 
 ## ImageToLines
