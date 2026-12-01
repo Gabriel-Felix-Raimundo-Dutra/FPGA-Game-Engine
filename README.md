@@ -9,6 +9,7 @@ Uso: python Compiler.py *local do arquivo .C* -o *nome do output*
 
 FPGA_Hexer - Pasta com o script python de compilação para o FPGA.
 Uso: python Compiler.py *local do arquivo .C* -o *nome do output*
+Para utilizar o arquivo .hex gerado, coloque-o na mesma pasta que o arquivo ".qsf" do seu projeto no Quartus.
 
 ImageToLines - Pasta com o script python para converter sprites para linhas.
 Uso: python ImageConverter.py *imagem.png* -e 1 --invert
