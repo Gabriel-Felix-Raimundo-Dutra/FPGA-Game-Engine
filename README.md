@@ -18,13 +18,13 @@ Programs - Pasta com programas de exemplo.
 ## Build para FPGA (.hex)
 Precisa de toolchain RISC-V 32-bit bare-metal (gcc, objcopy e libgcc com suporte a rv32i / ilp32).
 
-Prefixos buscados na ordem:
+Prefixos buscados, em ordem:
 riscv64-elf-, riscv64-unknown-elf-, riscv-none-elf-, riscv32-unknown-elf-
 
 Para outro prefixo, defina a variavel "RISCV_PREFIX" (com o traco no final).
 
 - Linux:
-  extraia o xpack-riscv-none-elf-gcc (ex: ~/opt/riscv) e adicione .../bin ao PATH ou intale por terminal o pacote *riscv64-elf-gcc*
+  extraia o xpack-riscv-none-elf-gcc (ex: ~/opt/riscv) e adicione .../bin ao PATH ou instale via terminal o pacote *riscv64-elf-gcc*
 
 - Windows:
   extraia o .zip do xpack-riscv-none-elf-gcc (ex: C:\riscv) e adicione .../bin ao PATH do Windows. *Reabra o terminal.*
@@ -56,10 +56,10 @@ O script usa pkg-config (fallback para -lglfw no Linux e -lglfw3 no Windows) ou 
   * Alternativa: baixe o .exe pronto nos artifacts do GitHub Actions.
 
 ## Verificação
-python3 --version
-gcc --version
-pkg-config --modversion glfw3
-riscv-none-elf-gcc --version
+python3 --version;
+gcc --version;
+pkg-config --modversion glfw3;
+riscv-none-elf-gcc --version;
 
 # Avisos
 Este projeto possui códigos gerados por IA.
