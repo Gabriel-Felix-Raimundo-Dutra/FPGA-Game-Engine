@@ -1,5 +1,5 @@
 # FPGA-Game-Engine
-Este repositório contém o back-end de uma "Game Engine" projetada para a placa Altera Cyclone III 3C16 FPGA. Também estão incluídas ferramentas de compilação para a placa, bem como recursos para testar em PC (Windows e Linux).
+Este repositório contém o back-end de uma "Game Engine" projetada para a placa Altera Cyclone III 3C16 FPGA. Também estão incluídas ferramentas de compilação para a placa, bem como recursos para testar os programas desenvolvidos em PC (Windows e Linux).
 
 # Estrutura E Uso
 Separadas em diferentes pastas estão as ferramentas e códigos fonte da Engine. 
