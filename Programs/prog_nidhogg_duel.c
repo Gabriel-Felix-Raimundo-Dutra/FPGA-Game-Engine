@@ -1,6 +1,5 @@
 #define GFX_HAS_IDLE_BIT 1
-
-// #define TOGGLE_HITBOXES 1
+//#define TOGGLE_HITBOXES 1
 
 #include "fpga.h"
 #include "ps2_kbd.h"
@@ -14,7 +13,7 @@ static const KeyPos KEYS[] = {
     { KEY_A,      10,  60 }, { KEY_S,     28,  60 }, { KEY_D,     46,  60 },{ KEY_SPACE,  64, 60 },
 
     { KEY_UP,    210,  40 },
-    { KEY_LEFT,  192,  60 }, { KEY_DOWN, 210,  60 }, { KEY_RIGHT, 228,  60 }, { KEY_RCTRL, 174, 60 }
+    { KEY_LEFT,  192,  60 }, { KEY_DOWN, 210,  60 }, { KEY_RIGHT, 228,  60 }, { KEY_RSHIFT, 174, 60 }
 };
 #define NKEYS ((int)(sizeof KEYS / sizeof KEYS[0]))
 
@@ -696,6 +695,12 @@ void updateLevel(unsigned char level){
 
     leds_set(0); // 0 -> 9  OFF
 
+    if (level == 2)  led_on(3);
+    if (level == 1)  led_on(4);
+    if (level == 0)  led_on(5);
+    if (level == 3)  led_on(6);
+    if (level == 4)  led_on(7);
+
     switch (level) {
         case 0: {
             CurrentScene = middleArena;
@@ -724,11 +729,6 @@ void updateLevel(unsigned char level){
         }
     }
 
-    if(CurrentLevel <= 2){
-        led_on(5 - level);
-    }else{
-        led_on(level);
-    }
     
     gfx_pal_load(level);
 
@@ -811,6 +811,7 @@ struct player {
     short int yVel;
     short int walkCD;
 
+    unsigned char Blink;
     unsigned char onGround;
 
     unsigned char SWITCHEFF;
@@ -966,7 +967,7 @@ void drawPlayer(struct player *p, unsigned char flip){
         }
     }
 
-    if(flip == 1){
+    if((flip == 1) && (p->Blink % 2 || p->Blink == 0)){
 
         // LEGS
         for(int i = 0; i < psize; i++){
@@ -1002,7 +1003,7 @@ void drawPlayer(struct player *p, unsigned char flip){
 
             }
         }
-    }else{
+    }else if(p->Blink % 2 || p->Blink == 0){
 
         // LEGS
         for(int i = 0; i < psize; i++){
@@ -1047,9 +1048,9 @@ void drawPlayer(struct player *p, unsigned char flip){
     unsigned char hitboxSizeX = 5;
     unsigned char hitboxSizeY = 12;
     short int hbY = 24;
-    short int hbX = -12;
+    short int hbX = -10;
 
-    if(p->SWRD >= 3) hbX += 6;
+    if(p->SWRD >= 3) hbX += 2;
     if(flip == 1) hbX = -hbX;
 
     p->hitbox[0] = (p->x - hitboxSizeX) + hbX;
@@ -1062,14 +1063,23 @@ void drawPlayer(struct player *p, unsigned char flip){
     short int swordboxSizeX = 10;
     short int swordboxSizeY = 2;
 
-    if(flip == 0) swhbX = -swhbX;
-    if(flip == 1) {swordX = -swordX;}
+    if(p->SWRD >= 3) swhbX -= 3;
 
-    p->swordbox[0] = (p->x - swordboxSizeX) + swordX + swhbX;
-    p->swordbox[2] = (p->x + swordboxSizeX) + swordX + swhbX;
-    p->swordbox[1] = (p->y - swordboxSizeY) + swhbY + swordY;
-    p->swordbox[3] = (p->y + swordboxSizeY) + swhbY + swordY;
-    
+    if(flip == 0) swhbX = -swhbX;
+    if(flip == 1) swordX = -swordX;
+
+    if(p->Blink == 0 && p->STATE != DEAD && p->STATE != STUN){
+        p->swordbox[0] = (p->x - swordboxSizeX) + swordX + swhbX;
+        p->swordbox[2] = (p->x + swordboxSizeX) + swordX + swhbX;
+        p->swordbox[1] = (p->y - swordboxSizeY) + swhbY + swordY;
+        p->swordbox[3] = (p->y + swordboxSizeY) + swhbY + swordY;
+        
+    }else{
+        for(i = 0; i < 4; i++){
+            p->swordbox[i] = 0;
+        }
+    }
+
     #ifdef  TOGGLE_HITBOXES
 
     gfx_rect(p->COL,p->hitbox[0],p->hitbox[1],p->hitbox[2],p->hitbox[3]);
@@ -1137,7 +1147,8 @@ static void updateGround(struct player *p, unsigned char flip) {
 
 }
 
-void ResetPlayer(struct player* p, short int offX, short int offY, unsigned int COL){
+void ResetPlayer(struct player* p, short int offX, short int offY, unsigned char blnk, unsigned int COL){
+    p->Blink = blnk;
     p->x = offX; p->y = offY;
     p->STATE = 0; p->SWRD = 0;
     p->COL = COL; p->CD = 0;
@@ -1146,8 +1157,7 @@ void ResetPlayer(struct player* p, short int offX, short int offY, unsigned int 
 }
 
 void updatePlayer(struct player *p){
-
-
+    if(p->Blink > 0) p->Blink--;
 
     if(p->CD <= 0 && p->STATE != DEAD){
         if(p->walkCD > 0) p->walkCD --; 
@@ -1206,8 +1216,8 @@ void updatePlayer(struct player *p){
 
 
             updateLevel(CurrentLevel);
-            ResetPlayer(&p1, 15, 0, COL_CYAN);
-            ResetPlayer(&p2, 245, p->y, COL_ORANGE);
+            ResetPlayer(&p1, 15, 0, 0, COL_CYAN);
+            ResetPlayer(&p2, 245, p->y, 0, COL_ORANGE);
 
 
         }else if(p->x >= 250 && p->COL == COL_CYAN && p2.STATE == DEAD){
@@ -1226,8 +1236,8 @@ void updatePlayer(struct player *p){
 
 
             updateLevel(CurrentLevel);
-            ResetPlayer(&p1, 15, p->y, COL_CYAN);
-            ResetPlayer(&p2, 245, 0, COL_ORANGE);
+            ResetPlayer(&p1, 15, p->y, 0, COL_CYAN);
+            ResetPlayer(&p2, 245, 0, 0, COL_ORANGE);
 
 
         }
@@ -1260,7 +1270,7 @@ void updatePlayer(struct player *p){
 
         }
 
-        if((p->COL == COL_CYAN && kbd_was_pressed(KEY_SPACE)) || (p->COL == COL_ORANGE && kbd_was_pressed(KEY_RCTRL))){
+        if((p->COL == COL_CYAN && kbd_was_pressed(KEY_SPACE)) || (p->COL == COL_ORANGE && kbd_was_pressed(KEY_RSHIFT))){
             if(p->SWITCHEFF == 0){
                 p->STATE = ATTACKING;
                 p->CD = 15;
@@ -1284,6 +1294,7 @@ void updatePlayer(struct player *p){
                 ResetPlayer(p,
                     128,
                     0,
+                    45,
                     p->COL
                 );
             }else if(p->STATE == STUN){
@@ -1310,21 +1321,40 @@ void checkHits(struct player *p1, struct player *p2){
             p2->x += 4;
         }
 
-        p1->STATE = STUN; // parry
-        p1->CD = 10;
+        if(p2->SWITCHEFF > 0 ){
+            p1->STATE = STUN; // parry
+            p1->CD = 35;
 
-        p2->STATE = STUN; // parry
-        p2->CD = 10;
+        }else if(p1->SWITCHEFF > 0 ){
+            p2->STATE = STUN; // parry
+            p2->CD = 35;
+        }else{
+            p2->STATE = STUN; // off
+            p2->CD = 10;  
+            
+            p1->STATE = STUN; // off
+            p1->CD = 10;
+        }
 
         explode(p2->x + ((p1->x - p2->y)) - 16, p2->y + 24, 32, 1);
 
     }
 
     // p1 atk p2
-    if (p1->STATE != DEAD && p2->STATE != DEAD && boxesOverlap(p1->swordbox, p2->hitbox)) {
-        if(p2->SWITCHEFF > 0 && p1->SWRD == p2->SWRD){
-            p1->STATE = STUN; // parry
-            p1->CD = 10;
+    if (p1->Blink == 0 && p2->Blink == 0 && p1->STATE != DEAD && p2->STATE != DEAD && boxesOverlap(p1->swordbox, p2->hitbox)) {
+        
+        if((p1->SWRD == p2->SWRD && p2->CD == 0)){
+
+            if(p2->SWITCHEFF > 0 ){
+                p1->STATE = STUN; // parry
+                p1->CD = 10;
+            }
+
+            if(p1->SWITCHEFF > 0 ){
+                p2->STATE = STUN; // parry
+                p2->CD = 10;
+            }
+
 
         }else{
             p2->STATE = DEAD;
@@ -1336,10 +1366,18 @@ void checkHits(struct player *p1, struct player *p2){
     }
 
     // p2 atk p1
-    if (p2->STATE != DEAD && p1->STATE != DEAD && boxesOverlap(p2->swordbox, p1->hitbox)) {
-        if(p1->SWITCHEFF > 0 && p1->SWRD == p2->SWRD){
-            p2->STATE = STUN; // parry
-            p2->CD = 10;
+    if (p1->Blink == 0 && p2->Blink == 0 && p2->STATE != DEAD && p1->STATE != DEAD && boxesOverlap(p2->swordbox, p1->hitbox)) {
+        if(p1->SWRD == p2->SWRD && p2->CD == 0){
+
+            if(p2->SWITCHEFF > 0 ){
+                p1->STATE = STUN; // parry
+                p1->CD = 10;
+            }
+
+            if(p1->SWITCHEFF > 0 ){
+                p2->STATE = STUN; // parry
+                p2->CD = 10;
+            }
 
         }else{
             p1->STATE = DEAD;
@@ -1359,11 +1397,13 @@ void checkHits(struct player *p1, struct player *p2){
 void setup(void) {
     kbd_init();
 
+    led_on(5);
+
     CurrentScene = middleArena;
     currentSceneSize = MIDDLE_ARENA_SIZE;
 
-    ResetPlayer(&p1, 35, 50, COL_CYAN);
-    ResetPlayer(&p2, 220, 50, COL_ORANGE);
+    ResetPlayer(&p1, 35, 50, 0, COL_CYAN);
+    ResetPlayer(&p2, 220, 50, 0, COL_ORANGE);
 
 }
 
@@ -1444,18 +1484,22 @@ void frame(void) {
 
         }
 
-        ResetPlayer(&p1, 35, 50, COL_CYAN);
-        ResetPlayer(&p2, 220, 50, COL_ORANGE);
+        ResetPlayer(&p1, 35, 50, 0, COL_CYAN);
+        ResetPlayer(&p2, 220, 50, 0, COL_ORANGE);
 
         updateLevel(0);
 
         if(kbd_was_pressed(KEY_ENTER)) {
-            Rounds++;
+            if(Winner == 0) Rounds++;
+            else Rounds += 100;
+
             Winner = 0;
+
             hex_num(Rounds);
 
         }
     }
+
 
     update_particles();
     draw_particles();
